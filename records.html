@@ -81,7 +81,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}th.num{text-align:righ
       <div class="wrap"><table>
         <thead><tr>
           <th data-k="lastAt">Date</th><th data-k="name">Name</th><th data-k="email">Email</th><th data-k="interest">Interest</th>
-          <th data-k="correct" class="num">Score</th><th data-k="points" class="num">Points</th><th data-k="seconds" class="num">Time</th>
+          <th data-k="correct" class="num">Score</th><th data-k="seconds" class="num">Time</th>
           <th data-k="finished">Status</th><th>Answers (Q1 to Q15)</th>
         </tr></thead>
         <tbody id="rows"></tbody>
@@ -112,17 +112,17 @@ function view(){
   $("rows").innerHTML = list.length ? list.map(r => `<tr>
     <td>${esc(when(r.lastAt))}</td><td><b>${esc(r.name)}</b></td>
     <td>${r.email ? `<a href="mailto:${esc(r.email)}" style="color:var(--brand1)">${esc(r.email)}</a>` : `<span class="mute">–</span>`}</td>
-    <td>${esc(r.interest)}</td><td class="num"><b>${r.correct}/${r.total}</b></td><td class="num">${r.points.toLocaleString()}</td><td class="num">${mins(r.seconds)}</td>
+    <td>${esc(r.interest)}</td><td class="num"><b>${r.correct}/${r.total}</b></td><td class="num">${mins(r.seconds)}</td>
     <td>${r.finished ? `<span class="pill ok">Finished</span>` : `<span class="pill no">${r.answered}/${r.total} answered</span>`}</td>
     <td class="dots">${[...r.answers].map(c => c === "Y" ? `<span class="y">✓</span>` : c === "N" ? `<span class="n">✗</span>` : `<span class="m">·</span>`).join("")}</td></tr>`).join("")
-    : `<tr><td colspan="9" class="empty">${R.length ? "No students match your search." : "No student records yet. They appear here as soon as students start answering."}</td></tr>`;
+    : `<tr><td colspan="8" class="empty">${R.length ? "No students match your search." : "No student records yet. They appear here as soon as students start answering."}</td></tr>`;
 }
 function stats(){
   const fin = R.filter(r => r.finished);
   $("kAll").textContent = R.length; $("kFin").textContent = fin.length;
   $("kAvg").textContent = fin.length ? Math.round(100 * fin.reduce((s, r) => s + r.correct / (r.total || 1), 0) / fin.length) + "%" : "–";
-  const best = fin.slice().sort((a, b) => b.points - a.points)[0];
-  $("kBest").textContent = best ? best.points.toLocaleString() + " pts" : "–";
+  const best = fin.slice().sort((a, b) => b.correct - a.correct || a.seconds - b.seconds)[0];
+  $("kBest").textContent = best ? best.correct + "/" + best.total : "–";
   const days = [...new Set(R.map(r => dayOf(r.lastAt)).filter(Boolean))], cur = $("day").value;
   $("day").innerHTML = `<option value="">All dates</option>` + days.map(d => `<option${d === cur ? " selected" : ""}>${esc(d)}</option>`).join("");
 }
@@ -143,8 +143,8 @@ $("refresh").addEventListener("click", load);
 document.querySelectorAll("th[data-k]").forEach(th => th.addEventListener("click", () => { if (sortK === th.dataset.k) up = !up; else { sortK = th.dataset.k; up = false; } view(); }));
 $("csv").addEventListener("click", () => {
   const cell = v => { v = String(v ?? ""); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
-  const head = ["Date","Name","Email","Interest","Correct","Total","Score %","Points","Seconds","Finished","Answers"];
-  const lines = [head.map(cell).join(",")].concat(R.map(r => [when(r.lastAt), r.name, r.email, r.interest, r.correct, r.total, r.total ? Math.round(100 * r.correct / r.total) : 0, r.points, r.seconds, r.finished ? "Yes" : "No", r.answers].map(cell).join(",")));
+  const head = ["Date","Name","Email","Interest","Correct","Total","Score %","Seconds","Finished","Answers"];
+  const lines = [head.map(cell).join(",")].concat(R.map(r => [when(r.lastAt), r.name, r.email, r.interest, r.correct, r.total, r.total ? Math.round(100 * r.correct / r.total) : 0, r.seconds, r.finished ? "Yes" : "No", r.answers].map(cell).join(",")));
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob(["﻿" + lines.join("\r\n")], {type: "text/csv;charset=utf-8"}));
   a.download = "SkillTek-student-records-" + new Date().toISOString().slice(0, 10) + ".csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);

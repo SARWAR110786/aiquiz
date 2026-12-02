@@ -110,7 +110,7 @@
     <section class="grid">
       <div class="glass panel">
         <h2 id="raceTitle">Live top 5</h2>
-        <p class="sub">Points update after every submitted answer: 100 for a correct answer, up to 50 more for speed.</p>
+        <p class="sub">Ranked by correct answers. If two students are tied, the faster one is ahead.</p>
         <div class="race" id="race"><div class="wait" id="wait">Waiting for students to submit their first answer…</div></div>
       </div>
       <div class="side">
@@ -171,7 +171,7 @@ function lane(id){
   lanes.set(id, el); return el;
 }
 function renderRace(S){
-  const top = S.top || [], max = Math.max(1, S.maxPoints || 1, ...top.map(t => t.points));
+  const top = S.top || [], max = Math.max(1, S.total || 1, ...top.map(t => t.total || 0));
   $("wait").hidden = top.length > 0;
   if (!race.querySelector(".gl")) race.insertAdjacentHTML("afterbegin", [25, 50, 75].map(v => `<div class="gl" style="bottom:calc(${v}% * .62 + 96px)"></div>`).join(""));
   const first = new Map(); lanes.forEach((el, id) => first.set(id, el.getBoundingClientRect().left));
@@ -179,13 +179,13 @@ function renderRace(S){
   lanes.forEach((el, id) => { if (!keep.has(id)){ el.remove(); lanes.delete(id); } });
   top.forEach((t, i) => {
     const el = lane(t.id); race.appendChild(el);
-    el.querySelector(".pts").textContent = t.points;
+    el.querySelector(".pts").textContent = `${t.correct}/${t.total}`;
     const pr = el.querySelector(".prog"); pr.textContent = t.finished ? "Finished" : `Q${Math.min(t.answered + 1, t.total)} of ${t.total}`; pr.classList.toggle("fin", t.finished);
     el.querySelector(".rk").textContent = i + 1;
     el.querySelector(".who b").textContent = t.name;
-    el.querySelector(".who small").textContent = `${t.correct}/${t.answered} correct · ${Math.round(t.seconds)}s`;
+    el.querySelector(".who small").textContent = `${t.answered} answered · ${Math.round(t.seconds)}s`;
     el.querySelector(".pbar i").style.width = (t.total ? t.answered / t.total * 100 : 0) + "%";
-    const h = 44 + (t.points / max) * (race.clientHeight - 150);
+    const h = 44 + (t.correct / max) * (race.clientHeight - 150);
     requestAnimationFrame(() => { el.querySelector(".b").style.height = Math.max(44, h) + "px"; });
   });
   lanes.forEach((el, id) => {
@@ -195,7 +195,7 @@ function renderRace(S){
     requestAnimationFrame(() => { el.style.transition = "transform .6s cubic-bezier(.2,.8,.2,1)"; el.style.transform = ""; });
   });
   const lead = top[0];
-  $("raceTitle").textContent = lead ? `${lead.name} leads with ${lead.points} points` : "Live top 5";
+  $("raceTitle").textContent = lead ? `${lead.name} leads with ${lead.correct} correct` : "Live top 5";
 }
 
 let lastFeed = new Set();

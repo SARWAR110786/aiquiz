@@ -58,7 +58,7 @@ const newId = () => "a" + Date.now().toString(36) + Math.random().toString(36).s
 function start(err){
   app.innerHTML = `<span class="kicker">${esc(C.quizTitle)}</span>
     <h1>How well do you know AI agents?</h1>
-    <p class="mute" style="margin-top:10px;font-size:17px">Answer ${Q.length} quick questions. Submit each answer to move on. Faster correct answers earn more points on the live leaderboard. Your result summary and the class slides arrive by email.</p>
+    <p class="mute" style="margin-top:10px;font-size:17px">Answer ${Q.length} quick questions. Submit each answer to move on. Get the most right, fast, to climb the live top 5. Your result summary and the class slides arrive by email.</p>
     <div class="facts"><span>${Q.length} questions</span><span>Live top 5</span><span>Result + slides by email</span></div>
     <form id="f" novalidate style="margin-top:8px">
       <div class="field"><label for="n">Your name</label><input id="n" maxlength="40" autocomplete="name" value="${esc(who.name)}"></div>
