@@ -111,19 +111,23 @@ async function submit(){
   ask("Couldn't send your answer. Check your internet and submit again.");
 }
 
+function unfull(){ try{ const x = document.exitFullscreen || document.webkitExitFullscreen; if ((document.fullscreenElement || document.webkitFullscreenElement) && x){ const p = x.call(document); if (p && p.catch) p.catch(() => {}); } }catch(e){} }
 function done(){
+  unfull();
+  const site = C.finishRedirectUrl || "https://theskilltek.com/";
   app.innerHTML = `<div class="done">
     <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <h1>Thanks, ${esc(A.name)}!</h1>
     <p class="mute" style="font-size:17px;max-width:30em">All your answers are in. Your result summary and the class slides are on their way to <b style="color:var(--ink)">${esc(A.email)}</b>. Watch the big screen to see the live top 5.</p>
-    ${C.finishRedirectUrl ? `<p class="mute" style="font-size:15px" id="goMsg">Taking you to ${esc(C.brand)} in <b id="goSec" style="color:var(--ink)">${Math.max(1, C.finishRedirectSeconds || 5)}</b> seconds…</p>
-    <a class="btn" href="${esc(C.finishRedirectUrl)}" id="goNow">Go to ${esc(C.brand)} now</a>` : ""}
+    <a class="btn wide" href="${esc(site)}" id="goNow" style="font-size:19px;padding:18px 26px;max-width:22em">Visit our site</a>
+    ${C.finishRedirectUrl ? `<p class="mute" style="font-size:14px" id="goMsg">Opening ${esc(C.brand)} in <b id="goSec" style="color:var(--ink)">${Math.max(1, C.finishRedirectSeconds || 5)}</b> seconds…</p>` : ""}
   </div>`;
+  let t = 0;
+  const go = () => { clearInterval(t); unfull(); location.assign(site); };
+  document.getElementById("goNow").addEventListener("click", e => { e.preventDefault(); go(); });
   if (!C.finishRedirectUrl) return;
   let left = Math.max(1, C.finishRedirectSeconds || 5);
-  const go = () => { try{ if (document.fullscreenElement) document.exitFullscreen(); }catch(e){} location.replace(C.finishRedirectUrl); };
-  const t = setInterval(() => { left--; const el = document.getElementById("goSec"); if (el) el.textContent = Math.max(0, left); if (left <= 0){ clearInterval(t); go(); } }, 1000);
-  document.getElementById("goNow").addEventListener("click", e => { e.preventDefault(); clearInterval(t); go(); });
+  t = setInterval(() => { left--; const el = document.getElementById("goSec"); if (el) el.textContent = Math.max(0, left); if (left <= 0) go(); }, 1000);
 }
 
 (async () => {
