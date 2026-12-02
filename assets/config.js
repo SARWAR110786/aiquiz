@@ -6,5 +6,8 @@ window.CONFIG = {
   n8nWebhookBase: "https://n8n101.socioglory.online/webhook/",
   brand: "SkillTek",
   quizTitle: "Agentic AI Challenge",
-  interests: ["AI agents", "Automation", "Web development", "Data science", "Just exploring"]
+  interests: ["AI agents", "Automation", "Web development", "Data science", "Just exploring"],
+  // Where students go after submitting the last answer, and how many seconds they see the thank-you first
+  finishRedirectUrl: "https://theskilltek.com/",
+  finishRedirectSeconds: 5
 };

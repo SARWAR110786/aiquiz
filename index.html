@@ -35,7 +35,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><div class="brand"><i id="logo">S</i><span id="brandName">SkillTek</span></div><span id="demoTag" hidden style="font-size:14px"><span class="mute">Demo mode · </span><a href="dashboard.html" style="color:var(--brand1);font-weight:700">Open dashboard</a></span></div>
+  <div class="top"><div class="brand"><i id="logo">S</i><span id="brandName">SkillTek</span></div><span id="demoTag" hidden class="mute" style="font-size:14px">Demo mode</span></div>
   <main id="app" class="glass card"><div class="center" style="min-height:240px"><span class="spin" aria-label="Loading"></span></div></main>
 </div>
 <script src="assets/config.js"></script>
@@ -116,9 +116,14 @@ function done(){
     <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <h1>Thanks, ${esc(A.name)}!</h1>
     <p class="mute" style="font-size:17px;max-width:30em">All your answers are in. Your result summary is on its way to <b style="color:var(--ink)">${esc(A.email)}</b>. Watch the big screen to see the live top 5.</p>
-    ${API.demo ? `<p class="mute" style="font-size:14px">Demo mode: no email is sent. Your answers went to the dashboard in this browser. <a href="#" id="again" style="color:var(--brand1);font-weight:700">Play again</a></p>` : ""}
+    ${C.finishRedirectUrl ? `<p class="mute" style="font-size:15px" id="goMsg">Taking you to ${esc(C.brand)} in <b id="goSec" style="color:var(--ink)">${Math.max(1, C.finishRedirectSeconds || 5)}</b> seconds…</p>
+    <a class="btn" href="${esc(C.finishRedirectUrl)}" id="goNow">Go to ${esc(C.brand)} now</a>` : ""}
   </div>`;
-  document.getElementById("again")?.addEventListener("click", e => { e.preventDefault(); localStorage.removeItem(SAVE); A = null; start(); });
+  if (!C.finishRedirectUrl) return;
+  let left = Math.max(1, C.finishRedirectSeconds || 5);
+  const go = () => { try{ if (document.fullscreenElement) document.exitFullscreen(); }catch(e){} location.replace(C.finishRedirectUrl); };
+  const t = setInterval(() => { left--; const el = document.getElementById("goSec"); if (el) el.textContent = Math.max(0, left); if (left <= 0){ clearInterval(t); go(); } }, 1000);
+  document.getElementById("goNow").addEventListener("click", e => { e.preventDefault(); clearInterval(t); go(); });
 }
 
 (async () => {
