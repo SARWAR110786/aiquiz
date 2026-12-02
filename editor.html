@@ -100,7 +100,7 @@ function render(){
     <div class="opts" role="radiogroup" aria-label="Options for question ${i + 1}"><span>Options, tick the correct one</span>
       ${COLS.map((c, k) => `<label class="o${q.correct === "ABCD"[k] ? " ok" : ""}"><input type="radio" name="c${i}" value="${"ABCD"[k]}" ${q.correct === "ABCD"[k] ? "checked" : ""} aria-label="Option ${"ABCD"[k]} is correct"><b>${"ABCD"[k]}</b><input type="text" data-f="${c}" maxlength="200" placeholder="${k < 2 ? "Required" : "Optional"}" value="${esc(q[c])}"></label>`).join("")}
     </div>
-    <div class="field"><label for="x${i}">Explanation, used in the result email</label><input id="x${i}" data-f="explanation" maxlength="400" value="${esc(q.explanation)}"></div>
+    <div class="field"><label for="x${i}">Explanation (optional, for your own notes)</label><input id="x${i}" data-f="explanation" maxlength="400" value="${esc(q.explanation)}"></div>
   </section>`).join("");
   msg(`${Q.length} questions${dirty ? " · unsaved changes" : ""}`);
 }
