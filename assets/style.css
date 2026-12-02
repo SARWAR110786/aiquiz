@@ -1,0 +1,46 @@
+/* VOICE friendly edtech, light and calm; a live scoreboard that reads from the back of the room
+   IDEA frosted glass panels floating on a soft brand gradient
+   PICTURE quiz: the question card; dashboard: translucent gradient columns rising live
+   COLOUR change the four brand variables below to your own colours
+   TYPE Plus Jakarta Sans for everything
+   LAYOUT phone: one card; laptop dashboard: KPI row, big chart left, top 5 and feed right */
+:root{
+  --brand1:#2563eb;            /* main brand colour */
+  --brand2:#14b8a6;            /* second brand colour */
+  --bg1:#eaf1ff;               /* page gradient start */
+  --bg2:#e6faf6;               /* page gradient end */
+  --ink:#0f172a;--mute:#5b6478;--line:rgba(15,23,42,.08);
+  --glass:rgba(255,255,255,.62);--glass2:rgba(255,255,255,.82);
+  --grad:linear-gradient(135deg,var(--brand1),var(--brand2));
+  color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{font:16px/1.55 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:-20vmax auto auto -20vmax;width:60vmax;height:60vmax;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--brand1) 22%,transparent),transparent);z-index:-1}
+body::after{content:"";position:fixed;inset:auto -20vmax -20vmax auto;width:60vmax;height:60vmax;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--brand2) 24%,transparent),transparent);z-index:-1}
+h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.02em}
+h1{font-size:clamp(30px,4.4vw,44px);font-weight:800;text-wrap:balance}
+h2{font-size:clamp(20px,2.4vw,24px);font-weight:700}
+h3{font-size:17px;font-weight:700}
+p{margin:0}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--brand1);outline-offset:2px}
+[hidden]{display:none!important}
+.glass{background:var(--glass);border:1px solid rgba(255,255,255,.85);border-radius:22px;box-shadow:0 10px 40px rgba(15,23,42,.07);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.01em}
+.brand i{width:32px;height:32px;border-radius:10px;background:var(--grad);display:grid;place-items:center;color:#fff;font-style:normal;font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:12px 22px;border:0;border-radius:14px;background:var(--grad);color:#fff;font-weight:700;white-space:nowrap;text-decoration:none;box-shadow:0 6px 20px color-mix(in srgb,var(--brand1) 30%,transparent)}
+.btn:hover{filter:brightness(1.05)}
+.btn:disabled{opacity:.6;cursor:default}
+.btn.ghost{background:var(--glass2);color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+.btn.wide{width:100%}
+.field{display:grid;gap:6px;margin-top:16px}
+.field label{font-weight:600;font-size:15px}
+.field input,.field select{min-height:52px;border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--glass2);width:100%}
+.field input:focus,.field select:focus{outline:none;border-color:var(--brand1);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand1) 15%,transparent)}
+.mute{color:var(--mute)}
+.err{color:#c2410c;font-size:15px;min-height:1.3em;margin-top:10px}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

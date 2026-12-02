@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>SkillTek Quiz Editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.page{max-width:900px;margin:0 auto;padding:16px 16px 120px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}
+.btn.sm{min-height:42px;padding:8px 16px;font-size:15px}
+.intro{padding:24px 26px;margin-bottom:16px}
+.q{padding:20px 22px;margin-top:14px}
+.qh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.qh b{font-size:15px;color:var(--brand1)}
+.tools{display:flex;gap:6px}
+.ib{min-width:40px;min-height:40px;border-radius:12px;border:1px solid var(--line);background:var(--glass2);font-size:16px}
+.ib:hover{border-color:var(--brand1)}
+.ib.del:hover{border-color:#c2410c;color:#c2410c}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:12px}
+textarea{font:inherit;font-size:16px;min-height:76px;resize:vertical;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--glass2);width:100%;color:var(--ink)}
+textarea:focus{outline:none;border-color:var(--brand1);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand1) 15%,transparent)}
+.opts{display:grid;gap:8px;margin-top:16px}
+.opts>span{font-weight:600;font-size:15px}
+.o{display:grid;grid-template-columns:auto 32px minmax(0,1fr);gap:10px;align-items:center}
+.o input[type=radio]{width:22px;height:22px;accent-color:var(--brand1);margin:0}
+.o b{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:#fff;border:1px solid var(--line);font-size:14px}
+.o input[type=text]{min-height:46px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--glass2);width:100%}
+.o.ok input[type=text]{border-color:#14b8a6;background:#f0fdfa}
+.o.ok b{background:var(--grad);color:#fff;border-color:transparent}
+.hint{font-size:13px;color:var(--mute);margin-top:4px}
+.bad{outline:2px solid #fb923c;outline-offset:2px}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px max(12px,env(safe-area-inset-bottom));background:rgba(255,255,255,.8);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.bar .in{max-width:900px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.msg{font-size:15px;font-weight:600}
+.msg.ok{color:#0f766e}
+.msg.no{color:#c2410c}
+.gate{min-height:70svh;display:grid;place-items:center}
+.gate .glass{width:min(440px,100%);padding:30px}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <div class="brand"><i id="logo">S</i><span id="brandName">SkillTek</span></div>
+    <a class="btn ghost sm" href="dashboard.html">Back to dashboard</a>
+  </div>
+
+  <section class="gate" id="gate" hidden>
+    <form class="glass" id="gf" novalidate>
+      <h2>Host access</h2>
+      <p class="mute" style="margin-top:8px">Enter the host key you set in your n8n workflow.</p>
+      <div class="field"><label for="key">Host key</label><input id="key" type="password" autocomplete="current-password"></div>
+      <p class="err" id="ge" role="alert"></p>
+      <button class="btn wide" type="submit">Open editor</button>
+    </form>
+  </section>
+
+  <main id="main" hidden>
+    <div class="glass intro">
+      <h1>Quiz editor</h1>
+      <p class="mute" style="margin-top:10px">Write each question, fill in two to four options, and tick the correct one. Saving updates the quiz_questions table in n8n, and the next student who opens the quiz gets the new set. Use 5 to 30 questions.</p>
+    </div>
+    <div id="list"></div>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:14px"><button class="btn ghost" id="add" type="button">+ Add a question</button><button class="btn ghost" id="starter" type="button">Load starter questions</button></div>
+  </main>
+</div>
+<div class="bar" id="bar" hidden><div class="in"><span class="msg" id="msg" role="status"></span><div style="display:flex;gap:8px"><button class="btn ghost sm" id="reload" type="button">Undo changes</button><button class="btn sm" id="save" type="button">Save questions</button></div></div></div>
+
+<script src="assets/config.js"></script>
+<script src="assets/api.js"></script>
+<script>
+{
+const C = window.CONFIG, $ = s => document.getElementById(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const COLS = ["optionA","optionB","optionC","optionD"];
+let key = API.key.get(), Q = [], dirty = false;
+$("brandName").textContent = C.brand; $("logo").textContent = C.brand[0] || "S";
+
+const blank = () => ({topic:"General", question:"", optionA:"", optionB:"", optionC:"", optionD:"", correct:"A", explanation:""});
+function msg(t, cls){ const m = $("msg"); m.textContent = t; m.className = "msg " + (cls || ""); }
+function mark(){ dirty = true; msg(`${Q.length} questions · unsaved changes`); }
+
+function render(){
+  $("list").innerHTML = Q.map((q, i) => `
+  <section class="glass q" data-i="${i}">
+    <div class="qh"><b>Question ${i + 1}</b><div class="tools">
+      <button class="ib" type="button" data-act="up" aria-label="Move up" ${i === 0 ? "disabled" : ""}>↑</button>
+      <button class="ib" type="button" data-act="down" aria-label="Move down" ${i === Q.length - 1 ? "disabled" : ""}>↓</button>
+      <button class="ib del" type="button" data-act="del" aria-label="Delete question">✕</button></div></div>
+    <div class="two">
+      <div class="field"><label for="t${i}">Topic</label><input id="t${i}" data-f="topic" maxlength="40" value="${esc(q.topic)}"></div>
+      <div class="field"><label for="q${i}">Question</label><textarea id="q${i}" data-f="question" maxlength="400">${esc(q.question)}</textarea></div>
+    </div>
+    <div class="opts" role="radiogroup" aria-label="Options for question ${i + 1}"><span>Options, tick the correct one</span>
+      ${COLS.map((c, k) => `<label class="o${q.correct === "ABCD"[k] ? " ok" : ""}"><input type="radio" name="c${i}" value="${"ABCD"[k]}" ${q.correct === "ABCD"[k] ? "checked" : ""} aria-label="Option ${"ABCD"[k]} is correct"><b>${"ABCD"[k]}</b><input type="text" data-f="${c}" maxlength="200" placeholder="${k < 2 ? "Required" : "Optional"}" value="${esc(q[c])}"></label>`).join("")}
+    </div>
+    <div class="field"><label for="x${i}">Explanation, used in the result email</label><input id="x${i}" data-f="explanation" maxlength="400" value="${esc(q.explanation)}"></div>
+  </section>`).join("");
+  msg(`${Q.length} questions${dirty ? " · unsaved changes" : ""}`);
+}
+
+$("list").addEventListener("input", e => {
+  const s = e.target.closest(".q"); if (!s) return; const i = +s.dataset.i, f = e.target.dataset.f;
+  if (f){ Q[i][f] = e.target.value; e.target.classList.remove("bad"); mark(); }
+});
+$("list").addEventListener("change", e => {
+  if (e.target.type !== "radio") return; const s = e.target.closest(".q"), i = +s.dataset.i;
+  Q[i].correct = e.target.value; s.querySelectorAll(".o").forEach(o => o.classList.toggle("ok", o.querySelector("input[type=radio]").checked)); mark();
+});
+$("list").addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b) return; const i = +b.closest(".q").dataset.i, a = b.dataset.act;
+  if (a === "del"){ if (Q.length <= 1) return msg("Keep at least one question.", "no"); Q.splice(i, 1); }
+  if (a === "up" && i > 0) [Q[i - 1], Q[i]] = [Q[i], Q[i - 1]];
+  if (a === "down" && i < Q.length - 1) [Q[i + 1], Q[i]] = [Q[i], Q[i + 1]];
+  dirty = true; render();
+});
+$("add").addEventListener("click", () => {
+  if (Q.length >= 30) return msg("The quiz can have up to 30 questions.", "no");
+  Q.push(blank()); dirty = true; render();
+  const last = $("list").lastElementChild; last.scrollIntoView({behavior:"smooth", block:"center"}); last.querySelector("textarea").focus({preventScroll:true});
+});
+
+function check(){
+  document.querySelectorAll(".bad").forEach(x => x.classList.remove("bad"));
+  for (let i = 0; i < Q.length; i++){
+    const q = Q[i], s = $("list").children[i], idx = "ABCD".indexOf(q.correct);
+    const fail = (sel, t) => { const el = s.querySelector(sel); el.classList.add("bad"); el.focus(); s.scrollIntoView({behavior:"smooth", block:"center"}); msg(`Question ${i + 1}: ${t}`, "no"); return false; };
+    if (!q.question.trim()) return fail("[data-f=question]", "write the question.");
+    if (!q.optionA.trim()) return fail("[data-f=optionA]", "option A is required.");
+    if (!q.optionB.trim()) return fail("[data-f=optionB]", "option B is required.");
+    if (!q.optionC.trim() && q.optionD.trim()) return fail("[data-f=optionC]", "fill option C before D.");
+    if (!q[COLS[idx]].trim()) return fail(`[data-f=${COLS[idx]}]`, "the ticked correct option is empty.");
+  }
+  if (Q.length < 5) { msg("Add at least 5 questions.", "no"); return false; }
+  return true;
+}
+$("save").addEventListener("click", async () => {
+  if (!check()) return;
+  const b = $("save"); b.disabled = true; b.innerHTML = `<span class="spin"></span>Saving`;
+  try{ const r = await API.editorSave(key, Q.map(q => ({...q}))); dirty = false; msg(`Saved ${r.count ?? Q.length} questions. The quiz now uses this set.`, "ok"); }
+  catch(e){ msg(e.status === 401 ? "Your host key was rejected." : "Couldn't save: " + e.message, "no"); }
+  b.disabled = false; b.textContent = "Save questions";
+});
+$("reload").addEventListener("click", () => load());
+$("starter").addEventListener("click", () => {
+  const b = $("starter");
+  if (b.dataset.sure !== "1"){ b.dataset.sure = "1"; b.textContent = "Replace all? Click again"; setTimeout(() => { b.dataset.sure = ""; b.textContent = "Load starter questions"; }, 3500); return; }
+  b.dataset.sure = ""; b.textContent = "Load starter questions";
+  Q = (window.STARTER || []).map(q => ({...blank(), ...q})); dirty = true; render(); msg(`Loaded ${Q.length} starter questions. Click Save to use them.`);
+});
+addEventListener("beforeunload", e => { if (dirty){ e.preventDefault(); e.returnValue = ""; } });
+
+async function load(){
+  msg("Loading questions…");
+  try{ const j = await API.editorLoad(key); Q = (j.questions || []).map(q => ({...blank(), ...q, correct:String(q.correct || "A").trim().toUpperCase()})); if (!Q.length) Q = [blank()]; dirty = false; render(); }
+  catch(e){ if (e.status === 401){ API.key.clear(); return gate("That host key was rejected."); } msg("Couldn't load questions: " + e.message, "no"); }
+}
+function gate(t){ $("main").hidden = true; $("bar").hidden = true; $("gate").hidden = false; $("ge").textContent = t || ""; }
+function open(){ $("gate").hidden = true; $("main").hidden = false; $("bar").hidden = false; load(); }
+$("gf").addEventListener("submit", async e => {
+  e.preventDefault(); key = $("key").value.trim(); if (!key) return $("ge").textContent = "Enter your host key.";
+  try{ await API.editorLoad(key); API.key.set(key); open(); }catch(err){ $("ge").textContent = err.status === 401 ? "That host key is not right." : err.message; }
+});
+if (!window.STARTER) $("starter").hidden = true;
+if (API.demo || key) open(); else gate();
+}
+</script>
+</body>
+</html>

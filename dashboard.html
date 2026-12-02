@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>SkillTek Live Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.page{max-width:1400px;margin:0 auto;padding:16px max(2.5vw,16px) 36px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.top .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.live{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:var(--glass2);border:1px solid var(--line);font-weight:700;font-size:14px}
+.live i{width:9px;height:9px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 0 #16a34a66;animation:pulse 2s infinite}
+.live.off i{background:#ea580c;animation:none}
+@keyframes pulse{70%{box-shadow:0 0 0 9px #16a34a00}100%{box-shadow:0 0 0 0 #16a34a00}}
+.btn.sm{min-height:42px;padding:8px 16px;font-size:15px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;padding:clamp(16px,2vw,24px) clamp(20px,3vw,34px);border-radius:26px;background:var(--grad);color:#fff;box-shadow:0 18px 50px color-mix(in srgb,var(--brand1) 30%,transparent)}
+.hero h1{font-size:clamp(28px,3.4vw,42px)}
+.hero p{opacity:.92;font-size:17px;margin-top:10px}
+.join{display:flex;gap:16px;align-items:center;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:14px;backdrop-filter:blur(10px)}
+.join img{width:124px;height:124px;border-radius:12px;background:#fff;padding:6px}
+.join b{display:block;font-size:20px}
+.join small{display:block;opacity:.9;max-width:16em;overflow-wrap:anywhere;font-size:13px;margin-top:4px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:14px 0}
+.kpi{padding:14px 18px}
+.kpi span{font-size:14px;font-weight:600;color:var(--mute)}
+.kpi b{display:block;font-size:clamp(28px,3vw,38px);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi small{color:var(--mute);font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:14px;align-items:start}
+.panel{padding:clamp(18px,2.2vw,26px)}
+.panel .sub{color:var(--mute);font-size:14px;margin:4px 0 0}
+.race{position:relative;height:clamp(290px,40vh,520px);margin-top:16px;display:flex;gap:clamp(10px,2vw,26px);align-items:stretch;padding:0 4px}
+.race .gl{position:absolute;left:0;right:0;border-top:1px dashed rgba(15,23,42,.09);pointer-events:none}
+.lane{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;min-width:0;position:relative;z-index:1}
+.lane .pts{text-align:center;font-weight:800;font-size:clamp(18px,2vw,26px);letter-spacing:-.02em;white-space:nowrap}
+.lane .prog{align-self:center;margin:4px 0 8px;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--glass2);border:1px solid var(--line);white-space:nowrap}
+.lane .prog.fin{background:color-mix(in srgb,var(--brand2) 18%,#fff);border-color:color-mix(in srgb,var(--brand2) 40%,transparent);color:#0f766e}
+.lane .b{position:relative;border-radius:18px 18px 8px 8px;background:linear-gradient(180deg,color-mix(in srgb,var(--brand1) 80%,transparent),color-mix(in srgb,var(--brand2) 28%,transparent));border:1px solid rgba(255,255,255,.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 10px 28px color-mix(in srgb,var(--brand1) 18%,transparent);backdrop-filter:blur(8px);transition:height .8s cubic-bezier(.2,.8,.2,1);min-height:44px;overflow:hidden}
+.lane .b::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.35),transparent 45%);pointer-events:none}
+.lane .rk{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:34px;height:34px;border-radius:12px;background:rgba(255,255,255,.9);display:grid;place-items:center;font-weight:800;color:var(--brand1)}
+.lane:first-child .rk{background:#fff;color:#0f172a;box-shadow:0 0 0 3px rgba(255,255,255,.5)}
+.lane .who{margin-top:10px;text-align:center}
+.lane .who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(14px,1.4vw,17px)}
+.lane .who small{display:block;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lane .pbar{height:6px;border-radius:999px;background:rgba(15,23,42,.08);margin-top:6px;overflow:hidden}
+.lane .pbar i{display:block;height:100%;background:var(--grad);border-radius:999px;transition:width .6s}
+.wait{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:17px;text-align:center;padding:20px}
+.side{display:grid;gap:14px;align-content:start}
+.top5{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.top5 li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--glass2);border:1px solid var(--line)}
+.top5 .r{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-weight:800;background:#fff;border:1px solid var(--line)}
+.top5 li:first-child .r{background:var(--grad);color:#fff;border-color:transparent}
+.top5 b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top5 small{color:var(--mute);font-size:13px}
+.top5 .s{font-weight:800;font-size:20px;white-space:nowrap}
+.feed{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px;font-size:15px}
+.feed li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:12px;background:var(--glass2);border:1px solid var(--line)}
+.feed li.new{animation:flash 1.8s ease-out}
+@keyframes flash{0%{background:color-mix(in srgb,var(--brand2) 30%,#fff)}100%{}}
+.feed small{color:var(--mute);white-space:nowrap}
+.empty{color:var(--mute);font-size:15px;padding:8px 0}
+.gate{min-height:80svh;display:grid;place-items:center}
+.gate .glass{width:min(440px,100%);padding:30px}
+@media(max-width:1000px){.grid{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.hero{grid-template-columns:minmax(0,1fr)}.join img{width:110px;height:110px}.col .v{font-size:10px}.xl span{font-size:10px}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <div class="brand"><i id="logo">S</i><span id="brandName">SkillTek</span></div>
+    <div class="row">
+      <span class="live" id="live"><i></i><span>Live</span></span>
+      <button class="btn ghost sm" id="sim" type="button" hidden>Simulate 8 students</button>
+      <button class="btn ghost sm" id="reset" type="button">New class</button>
+      <a class="btn ghost sm" href="editor.html">Quiz editor</a>
+      <button class="btn sm" id="fs" type="button">Full screen</button>
+    </div>
+  </div>
+
+  <section class="gate" id="gate" hidden>
+    <form class="glass" id="gf" novalidate>
+      <h2>Host access</h2>
+      <p class="mute" style="margin-top:8px">Enter the host key you set in your n8n workflow.</p>
+      <div class="field"><label for="key">Host key</label><input id="key" type="password" autocomplete="current-password"></div>
+      <p class="err" id="ge" role="alert"></p>
+      <button class="btn wide" type="submit">Open dashboard</button>
+    </form>
+  </section>
+
+  <main id="main" hidden>
+    <section class="hero">
+      <div><h1 id="title">Agentic AI Challenge</h1><p id="heroLine">Scan the code to join. The top 5 updates live with every answer.</p></div>
+      <div class="join"><img id="qr" alt="QR code to join the quiz"><div><b>Scan to play</b><small id="joinUrl"></small></div></div>
+    </section>
+    <section class="kpis">
+      <div class="glass kpi"><span>Joined</span><b id="kJoined">0</b><small>students in this class</small></div>
+      <div class="glass kpi"><span>Answering now</span><b id="kPlaying">0</b><small>active in the last 2 minutes</small></div>
+      <div class="glass kpi"><span>Finished</span><b id="kFinished">0</b><small id="kFinSub">finished the quiz</small></div>
+      <div class="glass kpi"><span>Average score</span><b id="kAvg">–</b><small>of students who finished</small></div>
+    </section>
+    <section class="grid">
+      <div class="glass panel">
+        <h2 id="raceTitle">Live top 5</h2>
+        <p class="sub">Points update after every submitted answer: 100 for a correct answer, up to 50 more for speed.</p>
+        <div class="race" id="race"><div class="wait" id="wait">Waiting for students to submit their first answer…</div></div>
+      </div>
+      <div class="side">
+        <div class="glass panel"><h2>Live activity</h2><p class="sub">Newest first.</p><ul class="feed" id="feed"></ul></div>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="assets/config.js"></script>
+<script src="assets/api.js"></script>
+<script src="assets/qr.js"></script>
+<script>
+{
+const C = window.CONFIG, $ = s => document.getElementById(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let key = API.key.get(), timer = null;
+$("brandName").textContent = C.brand; $("logo").textContent = C.brand[0] || "S"; $("title").textContent = C.quizTitle;
+document.title = C.brand + " Live Dashboard";
+
+const joinUrl = new URL("index.html", location.href).href;
+$("joinUrl").textContent = joinUrl.replace(/\/index\.html$/, "/");
+try{ $("qr").src = window.makeQR(joinUrl); }catch(e){}
+
+function ago(t){ const s = Math.max(0, (Date.now() - new Date(t)) / 1000); return s < 10 ? "just now" : s < 60 ? Math.round(s) + "s ago" : s < 3600 ? Math.round(s / 60) + " min ago" : Math.round(s / 3600) + " h ago"; }
+
+const race = $("race"), lanes = new Map();
+function lane(id){
+  if (lanes.has(id)) return lanes.get(id);
+  const el = document.createElement("div"); el.className = "lane";
+  el.innerHTML = `<div class="pts"></div><span class="prog"></span><div class="b" style="height:0"><span class="rk"></span></div><div class="who"><b></b><small></small><div class="pbar"><i></i></div></div>`;
+  lanes.set(id, el); return el;
+}
+function renderRace(S){
+  const top = S.top || [], max = Math.max(1, S.maxPoints || 1, ...top.map(t => t.points));
+  $("wait").hidden = top.length > 0;
+  if (!race.querySelector(".gl")) race.insertAdjacentHTML("afterbegin", [25, 50, 75].map(v => `<div class="gl" style="bottom:calc(${v}% * .62 + 96px)"></div>`).join(""));
+  const first = new Map(); lanes.forEach((el, id) => first.set(id, el.getBoundingClientRect().left));
+  const keep = new Set(top.map(t => t.id));
+  lanes.forEach((el, id) => { if (!keep.has(id)){ el.remove(); lanes.delete(id); } });
+  top.forEach((t, i) => {
+    const el = lane(t.id); race.appendChild(el);
+    el.querySelector(".pts").textContent = t.points;
+    const pr = el.querySelector(".prog"); pr.textContent = t.finished ? "Finished" : `Q${Math.min(t.answered + 1, t.total)} of ${t.total}`; pr.classList.toggle("fin", t.finished);
+    el.querySelector(".rk").textContent = i + 1;
+    el.querySelector(".who b").textContent = t.name;
+    el.querySelector(".who small").textContent = `${t.correct}/${t.answered} correct · ${Math.round(t.seconds)}s`;
+    el.querySelector(".pbar i").style.width = (t.total ? t.answered / t.total * 100 : 0) + "%";
+    const h = 44 + (t.points / max) * (race.clientHeight - 150);
+    requestAnimationFrame(() => { el.querySelector(".b").style.height = Math.max(44, h) + "px"; });
+  });
+  lanes.forEach((el, id) => {
+    if (!first.has(id)) return;
+    const dx = first.get(id) - el.getBoundingClientRect().left; if (!dx) return;
+    el.style.transition = "none"; el.style.transform = `translateX(${dx}px)`;
+    requestAnimationFrame(() => { el.style.transition = "transform .6s cubic-bezier(.2,.8,.2,1)"; el.style.transform = ""; });
+  });
+  const lead = top[0];
+  $("raceTitle").textContent = lead ? `${lead.name} leads with ${lead.points} points` : "Live top 5";
+}
+
+let lastFeed = new Set();
+function render(S){
+  $("kJoined").textContent = S.joined;
+  $("kPlaying").textContent = S.playing;
+  $("kFinished").textContent = S.finished;
+  $("kFinSub").textContent = S.finished ? "finished the quiz" : "no one has finished yet";
+  $("kAvg").textContent = S.finished ? S.averageScore + "%" : "–";
+  renderRace(S);
+  const keyOf = r => r.name + "|" + r.lastAt;
+  $("feed").innerHTML = S.activity && S.activity.length ? S.activity.map(r => `<li class="${lastFeed.size && !lastFeed.has(keyOf(r)) ? "new" : ""}"><span><b>${esc(r.name)}</b> ${r.finished ? "finished the quiz" : `answered Q${r.answered}`}</span><small>${esc(ago(r.lastAt))}</small></li>`).join("") : `<li class="empty" style="background:none;border:0">No answers yet.</li>`;
+  lastFeed = new Set((S.activity || []).map(keyOf));
+}
+
+function setLive(ok, msg){ $("live").classList.toggle("off", !ok); $("live").lastElementChild.textContent = msg; }
+async function refresh(){
+  try{ const S = await API.stats(key); render(S); setLive(true, API.demo ? "Live · demo" : "Live · updated " + new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit", second:"2-digit"})); }
+  catch(e){ if (e.status === 401){ API.key.clear(); key = ""; clearInterval(timer); return gate("That host key was rejected."); } setLive(false, "Reconnecting…"); }
+}
+function gate(msg){ $("main").hidden = true; $("gate").hidden = false; $("ge").textContent = msg || ""; $("key").focus(); }
+async function open(){
+  $("gate").hidden = true; $("main").hidden = false; $("sim").hidden = !API.demo;
+  await refresh();
+  clearInterval(timer); timer = setInterval(refresh, 2500);
+  if (API.demo) DEMO.onChange(refresh);
+}
+$("gf").addEventListener("submit", async e => {
+  e.preventDefault(); key = $("key").value.trim(); if (!key) return $("ge").textContent = "Enter your host key.";
+  try{ await API.stats(key); API.key.set(key); open(); }catch(err){ $("ge").textContent = err.status === 401 ? "That host key is not right." : err.message; }
+});
+$("fs").addEventListener("click", () => { try{ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); }catch(e){} });
+$("sim").addEventListener("click", () => { DEMO.simulate(8); refresh(); });
+$("reset").addEventListener("click", async () => {
+  const b = $("reset");
+  if (b.dataset.sure !== "1"){ b.dataset.sure = "1"; b.textContent = "Click again to clear all students"; setTimeout(() => { b.dataset.sure = ""; b.textContent = "New class"; }, 3500); return; }
+  b.dataset.sure = ""; b.textContent = "New class";
+  try{ await API.reset(key); lanes.forEach(el => el.remove()); lanes.clear(); lastFeed = new Set(); refresh(); }catch(e){ setLive(false, "Reset failed: " + e.message); }
+});
+
+if (API.demo || key) open(); else gate();
+}
+</script>
+</body>
+</html>
