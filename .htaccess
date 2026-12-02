@@ -1,7 +1,8 @@
 PassengerEnabled off
 DirectoryIndex index.html
+# Always check for the newest pages and scripts (avoids stale cached copies)
 <IfModule mod_headers.c>
-  <FilesMatch "\.(html)$">
-    Header set Cache-Control "no-cache"
+  <FilesMatch "\.(html|js|css)$">
+    Header set Cache-Control "no-cache, must-revalidate"
   </FilesMatch>
 </IfModule>
