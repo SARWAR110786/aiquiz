@@ -25,6 +25,9 @@
 .join img{width:124px;height:124px;border-radius:12px;background:#fff;padding:6px}
 .join b{display:block;font-size:20px}
 .join small{display:block;opacity:.9;max-width:16em;overflow-wrap:anywhere;font-size:13px;margin-top:4px}
+.dl{margin-top:10px;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.22);color:#fff;font-weight:700;font-size:14px}
+.dl:hover{background:rgba(255,255,255,.34)}
+.dl svg{width:16px;height:16px}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:14px 0}
 .kpi{padding:14px 18px}
 .kpi span{font-size:14px;font-weight:600;color:var(--mute)}
@@ -95,7 +98,7 @@
   <main id="main" hidden>
     <section class="hero">
       <div><h1 id="title">Agentic AI Challenge</h1><p id="heroLine">Scan the code to join. The top 5 updates live with every answer.</p></div>
-      <div class="join"><img id="qr" alt="QR code to join the quiz"><div><b>Scan to play</b><small id="joinUrl"></small></div></div>
+      <div class="join"><img id="qr" alt="QR code to join the quiz"><div><b>Scan to play</b><small id="joinUrl"></small><button class="dl" id="dlQr" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download QR code</button></div></div>
     </section>
     <section class="kpis">
       <div class="glass kpi"><span>Joined</span><b id="kJoined">0</b><small>students in this class</small></div>
@@ -129,6 +132,33 @@ document.title = C.brand + " Live Dashboard";
 const joinUrl = new URL("index.html", location.href).href;
 $("joinUrl").textContent = joinUrl.replace(/\/index\.html$/, "/");
 try{ $("qr").src = window.makeQR(joinUrl); }catch(e){}
+
+/* Download a print-ready PNG: QR code, quiz title and link on a white card */
+$("dlQr").addEventListener("click", () => {
+  const b = $("dlQr"), label = b.lastChild.textContent;
+  const img = new Image();
+  img.onload = () => {
+    const W = 1200, H = 1500, c = document.createElement("canvas"); c.width = W; c.height = H;
+    const x = c.getContext("2d");
+    const g = x.createLinearGradient(0, 0, W, 0); g.addColorStop(0, "#2563eb"); g.addColorStop(1, "#14b8a6");
+    x.fillStyle = "#ffffff"; x.fillRect(0, 0, W, H);
+    x.fillStyle = g; x.fillRect(0, 0, W, 230);
+    x.fillStyle = "#ffffff"; x.textAlign = "center";
+    x.font = "800 64px 'Plus Jakarta Sans', Arial, sans-serif"; x.fillText(C.quizTitle, W / 2, 125);
+    x.font = "600 36px 'Plus Jakarta Sans', Arial, sans-serif"; x.fillText(C.brand + " · Live quiz", W / 2, 185);
+    x.imageSmoothingEnabled = false; x.drawImage(img, 150, 290, 900, 900);
+    x.fillStyle = "#0f172a"; x.font = "800 58px 'Plus Jakarta Sans', Arial, sans-serif"; x.fillText("Scan to play", W / 2, 1290);
+    x.fillStyle = "#5b6478"; x.font = "500 34px 'Plus Jakarta Sans', Arial, sans-serif"; x.fillText(joinUrl.replace(/^https?:\/\//, "").replace(/index\.html$/, ""), W / 2, 1360);
+    x.fillStyle = g; x.fillRect(0, H - 24, W, 24);
+    c.toBlob(blob => {
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+      a.download = (C.brand + "-quiz-QR.png").replace(/\s+/g, "-"); document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      b.lastChild.textContent = "Downloaded"; setTimeout(() => { b.lastChild.textContent = label; }, 2000);
+    }, "image/png");
+  };
+  img.src = $("qr").src;
+});
 
 function ago(t){ const s = Math.max(0, (Date.now() - new Date(t)) / 1000); return s < 10 ? "just now" : s < 60 ? Math.round(s) + "s ago" : s < 3600 ? Math.round(s / 60) + " min ago" : Math.round(s / 3600) + " h ago"; }
 
