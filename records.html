@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>SkillTek Student Records</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.page{max-width:1400px;margin:0 auto;padding:16px max(2.5vw,16px) 36px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.top .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn.sm{min-height:42px;padding:8px 16px;font-size:15px}
+.gate{min-height:80svh;display:grid;place-items:center}
+.gate .glass{width:min(440px,100%);padding:30px}
+.hero{padding:clamp(18px,2vw,26px) clamp(20px,3vw,34px);border-radius:26px;background:var(--grad);color:#fff;box-shadow:0 18px 50px color-mix(in srgb,var(--brand1) 30%,transparent)}
+.hero p{opacity:.92;margin-top:8px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:14px 0}
+.kpi{padding:14px 18px}.kpi span{font-size:14px;font-weight:600;color:var(--mute)}
+.kpi b{display:block;font-size:clamp(26px,3vw,34px);font-weight:800;letter-spacing:-.03em;line-height:1.15;margin-top:4px}
+.panel{padding:clamp(16px,2vw,24px)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.tools input,.tools select{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--glass2)}
+.tools input{width:min(320px,100%)}
+.wrap{overflow:auto;margin-top:14px;border-radius:14px;border:1px solid var(--line);background:var(--glass2)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:11px 14px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{position:sticky;top:0;background:#f8fafc;font-size:13px;font-weight:700;color:var(--mute);cursor:pointer;user-select:none}
+th.on::after{content:" ↓"}th.on.up::after{content:" ↑"}
+tr:last-child td{border-bottom:0}
+td.num{text-align:right;font-variant-numeric:tabular-nums}th.num{text-align:right}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.pill.ok{background:#dcfce7;color:#166534}.pill.no{background:#ffedd5;color:#9a3412}
+.dots{font-family:ui-monospace,monospace;letter-spacing:1px;font-size:13px}
+.dots .y{color:#16a34a}.dots .n{color:#dc2626}.dots .m{color:#cbd5e1}
+.empty{padding:30px;text-align:center;color:var(--mute)}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <div class="brand"><i id="logo">S</i><span id="brandName">SkillTek</span></div>
+    <div class="row" id="actions" hidden>
+      <a class="btn ghost sm" href="dashboard.html">Live dashboard</a>
+      <button class="btn ghost sm" id="refresh" type="button">Refresh</button>
+      <button class="btn sm" id="csv" type="button">Download Excel (CSV)</button>
+    </div>
+  </div>
+
+  <section class="gate" id="gate" hidden>
+    <form class="glass" id="gf" novalidate>
+      <h2>Admin access</h2>
+      <p class="mute" style="margin-top:8px">Student records are for the host only. Enter your host key.</p>
+      <div class="field"><label for="key">Host key</label><input id="key" type="password" autocomplete="current-password"></div>
+      <p class="err" id="ge" role="alert"></p>
+      <button class="btn wide" type="submit">Open records</button>
+    </form>
+  </section>
+
+  <main id="main" hidden>
+    <section class="hero"><h1>Student records</h1><p>Every student who has taken the quiz, across all classes. "New class" on the dashboard never deletes these.</p></section>
+    <section class="kpis">
+      <div class="glass kpi"><span>Students</span><b id="kAll">0</b></div>
+      <div class="glass kpi"><span>Finished</span><b id="kFin">0</b></div>
+      <div class="glass kpi"><span>Average score</span><b id="kAvg">–</b></div>
+      <div class="glass kpi"><span>Best score</span><b id="kBest">–</b></div>
+    </section>
+    <section class="glass panel">
+      <div class="tools">
+        <input id="q" type="search" placeholder="Search name, email or interest" aria-label="Search records">
+        <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
+          <select id="day" aria-label="Filter by date"><option value="">All dates</option></select>
+          <select id="st" aria-label="Filter by status"><option value="">All students</option><option value="1">Finished only</option><option value="0">Not finished</option></select>
+        </div>
+      </div>
+      <p class="mute" id="count" style="margin-top:10px;font-size:14px"></p>
+      <div class="wrap"><table>
+        <thead><tr>
+          <th data-k="lastAt">Date</th><th data-k="name">Name</th><th data-k="email">Email</th><th data-k="interest">Interest</th>
+          <th data-k="correct" class="num">Score</th><th data-k="points" class="num">Points</th><th data-k="seconds" class="num">Time</th>
+          <th data-k="finished">Status</th><th>Answers (Q1 to Q15)</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+    </section>
+  </main>
+</div>
+<script src="assets/config.js"></script>
+<script src="assets/api.js"></script>
+<script>
+{
+const C = window.CONFIG, $ = s => document.getElementById(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("brandName").textContent = C.brand; $("logo").textContent = (C.brand || "S")[0];
+let key = API.key.get(), R = [], sortK = "lastAt", up = false;
+const dt = s => { const d = new Date(s); return isNaN(d) ? "" : d; };
+const dayOf = s => { const d = dt(s); return d ? d.toLocaleDateString([], {year:"numeric", month:"short", day:"numeric"}) : ""; };
+const when = s => { const d = dt(s); return d ? d.toLocaleString([], {month:"short", day:"numeric", hour:"2-digit", minute:"2-digit"}) : "–"; };
+const mins = s => { s = Math.round(Number(s) || 0); return s >= 60 ? Math.floor(s / 60) + "m " + (s % 60) + "s" : s + "s"; };
+
+function view(){
+  const q = $("q").value.trim().toLowerCase(), day = $("day").value, st = $("st").value;
+  let list = R.filter(r => (!q || (r.name + " " + r.email + " " + r.interest).toLowerCase().includes(q))
+    && (!day || dayOf(r.lastAt) === day) && (st === "" || String(+r.finished) === st));
+  list.sort((a, b) => { const x = a[sortK], y = b[sortK]; const c = typeof x === "number" ? x - y : String(x).localeCompare(String(y)); return up ? c : -c; });
+  document.querySelectorAll("th[data-k]").forEach(th => { th.classList.toggle("on", th.dataset.k === sortK); th.classList.toggle("up", th.dataset.k === sortK && up); });
+  $("count").textContent = `Showing ${list.length} of ${R.length} students`;
+  $("rows").innerHTML = list.length ? list.map(r => `<tr>
+    <td>${esc(when(r.lastAt))}</td><td><b>${esc(r.name)}</b></td>
+    <td>${r.email ? `<a href="mailto:${esc(r.email)}" style="color:var(--brand1)">${esc(r.email)}</a>` : `<span class="mute">–</span>`}</td>
+    <td>${esc(r.interest)}</td><td class="num"><b>${r.correct}/${r.total}</b></td><td class="num">${r.points.toLocaleString()}</td><td class="num">${mins(r.seconds)}</td>
+    <td>${r.finished ? `<span class="pill ok">Finished</span>` : `<span class="pill no">${r.answered}/${r.total} answered</span>`}</td>
+    <td class="dots">${[...r.answers].map(c => c === "Y" ? `<span class="y">✓</span>` : c === "N" ? `<span class="n">✗</span>` : `<span class="m">·</span>`).join("")}</td></tr>`).join("")
+    : `<tr><td colspan="9" class="empty">${R.length ? "No students match your search." : "No student records yet. They appear here as soon as students start answering."}</td></tr>`;
+}
+function stats(){
+  const fin = R.filter(r => r.finished);
+  $("kAll").textContent = R.length; $("kFin").textContent = fin.length;
+  $("kAvg").textContent = fin.length ? Math.round(100 * fin.reduce((s, r) => s + r.correct / (r.total || 1), 0) / fin.length) + "%" : "–";
+  const best = fin.slice().sort((a, b) => b.points - a.points)[0];
+  $("kBest").textContent = best ? best.points.toLocaleString() + " pts" : "–";
+  const days = [...new Set(R.map(r => dayOf(r.lastAt)).filter(Boolean))], cur = $("day").value;
+  $("day").innerHTML = `<option value="">All dates</option>` + days.map(d => `<option${d === cur ? " selected" : ""}>${esc(d)}</option>`).join("");
+}
+async function load(){
+  $("refresh").disabled = true;
+  try{ const j = await API.records(key); R = j.records || []; stats(); view(); }
+  catch(e){ if (e.status === 401){ API.key.clear(); key = ""; return gate("That host key was rejected."); } $("count").textContent = "Couldn't load records: " + e.message; }
+  finally{ $("refresh").disabled = false; }
+}
+function gate(msg){ $("main").hidden = true; $("actions").hidden = true; $("gate").hidden = false; $("ge").textContent = msg || ""; $("key").focus(); }
+function open(){ $("gate").hidden = true; $("main").hidden = false; $("actions").hidden = false; load(); }
+$("gf").addEventListener("submit", async e => {
+  e.preventDefault(); key = $("key").value.trim(); if (!key) return $("ge").textContent = "Enter your host key.";
+  try{ await API.records(key); API.key.set(key); open(); }catch(err){ $("ge").textContent = err.status === 401 ? "That host key is not right." : err.message; }
+});
+$("q").addEventListener("input", view); $("day").addEventListener("change", view); $("st").addEventListener("change", view);
+$("refresh").addEventListener("click", load);
+document.querySelectorAll("th[data-k]").forEach(th => th.addEventListener("click", () => { if (sortK === th.dataset.k) up = !up; else { sortK = th.dataset.k; up = false; } view(); }));
+$("csv").addEventListener("click", () => {
+  const cell = v => { v = String(v ?? ""); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+  const head = ["Date","Name","Email","Interest","Correct","Total","Score %","Points","Seconds","Finished","Answers"];
+  const lines = [head.map(cell).join(",")].concat(R.map(r => [when(r.lastAt), r.name, r.email, r.interest, r.correct, r.total, r.total ? Math.round(100 * r.correct / r.total) : 0, r.points, r.seconds, r.finished ? "Yes" : "No", r.answers].map(cell).join(",")));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + lines.join("\r\n")], {type: "text/csv;charset=utf-8"}));
+  a.download = "SkillTek-student-records-" + new Date().toISOString().slice(0, 10) + ".csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+if (key) open(); else gate();
+}
+</script>
+</body>
+</html>

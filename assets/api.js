@@ -16,6 +16,7 @@
     questions: () => demo ? DEMO.questions() : call("skilltek-quiz-questions"),
     answer: body => demo ? DEMO.answer(body) : post("skilltek-quiz-answer", body),
     stats: key => demo ? DEMO.stats() : call("skilltek-quiz-results?key=" + k(key)),
+    records: key => demo ? Promise.resolve({records: []}) : call("skilltek-quiz-records?key=" + k(key)),
     reset: key => demo ? DEMO.reset() : post("skilltek-quiz-reset", {key}),
     editorLoad: key => demo ? DEMO.rawQuestions().then(questions => ({questions})) : call("skilltek-quiz-editor?key=" + k(key)),
     editorSave: (key, questions) => demo ? DEMO.saveQuestions(questions) : post("skilltek-quiz-save-questions", {key, questions}),
